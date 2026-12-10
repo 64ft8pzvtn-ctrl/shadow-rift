@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="暗影裂隙">
+<meta name="theme-color" content="#0a0806">
+<title>暗影裂隙</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#050403;
+  font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+  -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none;}
+#cv{position:fixed;top:0;left:0;width:100%;height:100%;display:block;}
+
+#hud{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;
+  pointer-events:none;z-index:10;}
+#topbar{display:flex;align-items:center;gap:10px;}
+#portrait{width:46px;height:46px;border-radius:50%;flex:none;overflow:hidden;
+  background:radial-gradient(circle at 35% 30%,#3a2a1a,#120c08);
+  border:2px solid #6b5236;display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:#c8a15a;box-shadow:0 0 14px rgba(200,161,90,.3);}
+#bars{flex:1;display:flex;flex-direction:column;gap:4px;}
+.bar{position:relative;height:14px;background:rgba(0,0,0,.7);border:1px solid #3a2f24;
+  border-radius:3px;overflow:hidden;}
+.bar .fill{position:absolute;inset:0;width:100%;transform-origin:left;
+  transition:transform .15s linear;}
+#hpFill{background:linear-gradient(180deg,#c0302a,#6a1210);}
+#xpFill{background:linear-gradient(180deg,#3f7ac0,#1a3a6a);}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:#e8dcc0;letter-spacing:.5px;text-shadow:0 1px 2px #000;}
+#xpbar{height:6px;}
+#lvlbox{font-size:11px;color:#c8a15a;font-weight:700;text-shadow:0 1px 3px #000;
+  white-space:nowrap;padding-left:2px;}
+#locName{margin-top:8px;font-size:11px;color:#7a6a50;letter-spacing:2px;text-align:center;
+  text-shadow:0 1px 3px #000;}
+
+#stickBase{position:fixed;width:120px;height:120px;border-radius:50%;
+  border:2px solid rgba(200,170,110,.22);background:rgba(0,0,0,.22);
+  pointer-events:none;opacity:0;transition:opacity .12s;z-index:5;}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;
+  border-radius:50%;background:rgba(200,170,110,.28);
+  border:2px solid rgba(230,200,140,.45);}
+
+#atkBtn{position:fixed;right:calc(env(safe-area-inset-right) + 22px);
+  bottom:calc(env(safe-area-inset-bottom) + 40px);
+  width:88px;height:88px;border-radius:50%;border:2px solid rgba(200,161,90,.45);
+  background:radial-gradient(circle at 38% 32%,#3a2418,#140c08);
+  color:#d8b878;font-size:16px;font-weight:700;letter-spacing:2px;
+  z-index:12;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 22px rgba(180,80,40,.28),inset 0 0 16px rgba(0,0,0,.7);
+  transition:transform .08s;}
+#atkBtn:active{transform:scale(.92);background:radial-gradient(circle at 38% 32%,#6a3a20,#2a1208);}
+
+#talkBtn{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom) + 150px);
+  padding:10px 26px;border-radius:24px;border:1px solid #6b5236;
+  background:rgba(20,14,10,.9);color:#e0c088;font-size:14px;letter-spacing:2px;
+  z-index:12;box-shadow:0 0 18px rgba(0,0,0,.7);}
+#talkBtn:active{background:#2a1e14;}
+
+#dlg{position:fixed;left:0;right:0;bottom:0;
+  padding:20px 20px calc(env(safe-area-inset-bottom) + 22px);
+  background:linear-gradient(180deg,rgba(8,6,4,0),rgba(8,6,4,.96) 22%);
+  z-index:30;}
+#dlgName{font-size:13px;color:#c8a15a;letter-spacing:2px;margin-bottom:10px;
+  text-shadow:0 0 10px rgba(200,161,90,.4);}
+#dlgText{font-size:15px;line-height:1.75;color:#ddd0b8;min-height:56px;
+  letter-spacing:.5px;}
+#dlgNext{margin-top:16px;width:100%;padding:13px;border-radius:6px;
+  border:1px solid #6b5236;background:linear-gradient(180deg,#2a1e14,#140c08);
+  color:#d8b878;font-size:14px;letter-spacing:3px;}
+#dlgNext:active{background:#3a2a1a;}
+
+#death{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:22px;
+  background:radial-gradient(circle,rgba(60,8,8,.85),rgba(0,0,0,.96));}
+#death h1{font-size:26px;color:#a83a2a;letter-spacing:8px;
+  text-shadow:0 0 26px rgba(180,50,30,.7);font-weight:400;}
+#death p{color:#7a6a50;font-size:12px;letter-spacing:3px;}
+#respawn{padding:13px 44px;border-radius:6px;border:1px solid #6b5236;
+  background:linear-gradient(180deg,#2a1e14,#140c08);color:#d8b878;
+  font-size:14px;letter-spacing:4px;}
+
+.hidden{display:none !important;}
+
+#intro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(circle at 50% 40%,#1a1008,#050403 70%);}
+#intro h1{font-size:30px;color:#c8a15a;letter-spacing:12px;font-weight:400;
+  text-shadow:0 0 30px rgba(200,120,50,.5);}
+#intro h2{font-size:10px;color:#5a4a38;letter-spacing:6px;font-weight:400;margin-top:-6px;}
+#startBtn{margin-top:34px;padding:15px 58px;border-radius:6px;border:1px solid #6b5236;
+  background:linear-gradient(180deg,#2a1e14,#100a06);color:#d8b878;
+  font-size:15px;letter-spacing:6px;animation:pulse 2.4s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 rgba(200,140,60,0);}
+  50%{box-shadow:0 0 24px rgba(200,140,60,.35);}}
+#intro p{font-size:11px;color:#4a3e30;letter-spacing:2px;line-height:2;text-align:center;}
+
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + 74px);left:50%;
+  transform:translateX(-50%);padding:8px 20px;border-radius:20px;
+  background:rgba(20,14,10,.92);border:1px solid #4a3a28;color:#d8b878;
+  font-size:12px;letter-spacing:2px;z-index:20;pointer-events:none;
+  opacity:0;transition:opacity .3s;}
+#toast.on{opacity:1;}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud">
+  <div id="topbar">
+    <div id="portrait">☠</div>
+    <div id="bars">
+      <div class="bar"><div class="fill" id="hpFill"></div><span id="hpText">120 / 120</span></div>
+      <div class="bar" id="xpbar"><div class="fill" id="xpFill"></div></div>
+    </div>
+    <div id="lvlbox">Lv.1</div>
+  </div>
+  <div id="locName">罗格营地</div>
+</div>
+
+<div id="stickBase"><div id="knob"></div></div>
+<button id="atkBtn">攻</button>
+<button id="talkBtn" class="hidden">交 谈</button>
+
+<div id="dlg" class="hidden">
+  <div id="dlgName"></div>
+  <div id="dlgText"></div>
+  <button id="dlgNext">继 续</button>
+</div>
+
+<div id="death" class="hidden">
+  <h1>你 死 了</h1>
+  <p>黑暗吞噬了你的躯体</p>
+  <button id="respawn">在营地重生</button>
+</div>
+
+<div id="intro">
+  <h1>暗影裂隙</h1>
+  <h2>SHADOW RIFT</h2>
+  <p>五章 · 十八张地图 · 无尽的黑暗</p>
+  <button id="startBtn">开 始 冒 险</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   基础
+   ========================================================= */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const TILE = 40;
+let VW = 0, VH = 0, DPR = 1;
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  VW = window.innerWidth;
+  VH = window.innerHeight;
+  cv.width  = Math.floor(VW * DPR);
+  cv.height = Math.floor(VH * DPR);
+  cv.style.width = VW + 'px';
+  cv.style.height = VH + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+resize();
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', ()=> setTimeout(resize, 250));
+
+const clamp = (v,a,b)=> v<a?a:(v>b?b:v);
+const rand  = (a,b)=> a + Math.random()*(b-a);
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function hash2(x,y){
+  let h = x*374761393 + y*668265263;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return (h ^ (h >> 16)) >>> 0;
+}
+
+/* 圆角矩形辅助 */
+function rrect(g, x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  g.beginPath();
+  g.moveTo(x+r, y);
+  g.arcTo(x+w, y, x+w, y+h, r);
+  g.arcTo(x+w, y+h, x, y+h, r);
+  g.arcTo(x, y+h, x, y, r);
+  g.arcTo(x, y, x+w, y, r);
+  g.closePath();
+}
+
+/* =========================================================
+   主题 / 怪物数据
+   ========================================================= */
+const THEMES = {
+  camp:   {floor:[42,34,26], wall:[26,20,15], wallTop:[60,46,32]},
+  crypt:  {floor:[32,31,34], wall:[19,19,23], wallTop:[50,48,56]},
+  desert: {floor:[62,50,32], wall:[42,33,20], wallTop:[88,72,45]},
+  jungle: {floor:[26,40,30], wall:[15,25,17], wallTop:[36,58,40]},
+  hell:   {floor:[48,21,18], wall:[29,11,9],  wallTop:[74,29,22]},
+  ice:    {floor:[34,45,58], wall:[20,28,38], wallTop:[56,76,96]},
+};
+
+const MOBS = {
+  fallen:   {name:'堕落者',   hp:26, atk:5,  xp:14, col:'#8a2f22', r:12, speed:56},
+  zombie:   {name:'行尸',     hp:55, atk:6,  xp:22, col:'#3f5a3a', r:13, speed:36},
+  skeleton: {name:'骷髅战士', hp:42, atk:8,  xp:26, col:'#b8b09a', r:12, speed:52},
+  bat:      {name:'吸血蝠',   hp:24, atk:7,  xp:20, col:'#5a2a5a', r:10, speed:86},
+  scarab:   {name:'圣甲虫',   hp:64, atk:9,  xp:32, col:'#2f6a6a', r:13, speed:48},
+  vulture:  {name:'秃鹫魔',   hp:48, atk:10, xp:34, col:'#7a5a2a', r:12, speed:74},
+  viper:    {name:'利爪蝮蛇', hp:70, atk:12, xp:42, col:'#4a7a3a', r:13, speed:64},
+  zealot:   {name:'狂热者',   hp:84, atk:13, xp:48, col:'#7a2a3a', r:13, speed:58},
+  horned:   {name:'角魔',     hp:124,atk:16, xp:66, col:'#6a2a1a', r:16, speed:50},
+  wraith:   {name:'怨灵',     hp:92, atk:15, xp:60, col:'#4a4a7a', r:13, speed:68},
+  hulk:     {name:'血魔巨兽', hp:210,atk:20, xp:98, col:'#8a1a1a', r:18, speed:42},
+  icefiend: {name:'冰霜魔',   hp:168,atk:22, xp:90, col:'#5a8ab0', r:14, speed:60},
+  hellspawn:{name:'地狱爪牙', hp:250,atk:26, xp:124,col:'#a02a10', r:16, speed:66},
+};
+
+/* =========================================================
+   地图数据（5 章 18 图）
+   ========================================================= */
+const MAPS = [
+  {id:'rogue', ch:1, name:'罗格营地', type:'town', theme:'camp', w:28, h:20, seed:1101, next:'bloodmoor',
+   town:[
+     {name:'女猎手卡夏', tx:6,  ty:5,  lines:['流浪者，你终于醒了。','血腥荒原已被黑暗吞没，只剩下亡者的低语。','往东走，把那片荒原清理干净。'], kind:'warrior'},
+     {name:'铁匠查西',   tx:20, ty:5,  lines:['我的铁砧冷了很久了。','带些好材料回来，我给你打把趁手的家伙。'], kind:'smith'},
+     {name:'先知凯恩',   tx:13, ty:13, lines:['黑暗流浪者正一路向东。','他在为迪亚波罗的复苏铺路。','追上他，别让黑暗吞没这片大地。'], kind:'mage'}
+   ]},
+  {id:'bloodmoor',  ch:1, name:'血腥荒原', type:'dungeon', theme:'crypt',  w:36, h:28, seed:1102, rooms:7, mobs:['fallen','fallen','zombie'], mobCount:12, next:'cave'},
+  {id:'cave',       ch:1, name:'冰冷之穴', type:'dungeon', theme:'crypt',  w:38, h:30, seed:1103, rooms:8, mobs:['zombie','skeleton'], mobCount:14, next:'stonefield'},
+  {id:'stonefield', ch:1, name:'石旷野',   type:'dungeon', theme:'crypt',  w:40, h:32, seed:1104, rooms:8, mobs:['skeleton','bat','fallen'], mobCount:16, next:'lutgholein'},
+
+  {id:'lutgholein', ch:2, name:'鲁高因', type:'town', theme:'desert', w:30, h:22, seed:2101, next:'desert',
+   town:[
+     {name:'守卫长格雷兹', tx:6,  ty:6,  lines:['这座城市还能撑多久，我不好说。','沙漠里的东西，比强盗更可怕。'], kind:'warrior'},
+     {name:'商人法拉',     tx:22, ty:6,  lines:['水比黄金还贵，朋友。','你要是能带回来些好东西，我出高价。'], kind:'merchant'},
+     {name:'法师德卡德',   tx:14, ty:14, lines:['黑暗流浪者从沙漠中穿过去了。','他向着宫殿地下的古老通道去了。'], kind:'mage'}
+   ]},
+  {id:'desert',    ch:2, name:'沙海荒原',     type:'dungeon', theme:'desert', w:40, h:32, seed:2102, rooms:7, mobs:['scarab','vulture'], mobCount:14, next:'clawviper'},
+  {id:'clawviper', ch:2, name:'利爪蝮蛇神殿', type:'dungeon', theme:'desert', w:38, h:30, seed:2103, rooms:8, mobs:['viper','skeleton'], mobCount:15, next:'palace'},
+  {id:'palace',    ch:2, name:'皇宫地牢',     type:'dungeon', theme:'crypt',  w:40, h:32, seed:2104, rooms:9, mobs:['zealot','skeleton','viper'], mobCount:17, next:'kurast'},
+
+  {id:'kurast', ch:3, name:'库拉斯特海港', type:'town', theme:'jungle', w:28, h:20, seed:3101, next:'jungle',
+   town:[
+     {name:'船长马席夫', tx:6,  ty:5,  lines:['这片海港曾经很热闹。','现在只剩下雾、虫子和死人。'], kind:'merchant'},
+     {name:'药剂师艾柯', tx:20, ty:5,  lines:['丛林里的东西有毒。','带上我的药剂，多少能保你一命。'], kind:'mage'},
+     {name:'祭司奥玛斯', tx:13, ty:13, lines:['憎恨之王的气息笼罩着这片丛林。','去神庙，那里有我们要的答案。'], kind:'mage'}
+   ]},
+  {id:'jungle', ch:3, name:'蛛网丛林',   type:'dungeon', theme:'jungle', w:42, h:34, seed:3102, rooms:8, mobs:['viper','bat','zealot'], mobCount:16, next:'spider'},
+  {id:'spider', ch:3, name:'蜘蛛洞窟',   type:'dungeon', theme:'jungle', w:38, h:30, seed:3103, rooms:9, mobs:['bat','viper'], mobCount:16, next:'temple'},
+  {id:'temple', ch:3, name:'崔凡克神庙', type:'dungeon', theme:'jungle', w:40, h:32, seed:3104, rooms:9, mobs:['zealot','horned'], mobCount:18, next:'river'},
+
+  {id:'river', ch:4, name:'火焰之河',   type:'dungeon', theme:'hell', w:42, h:34, seed:4101, rooms:8, mobs:['horned','wraith'], mobCount:18, next:'chaos'},
+  {id:'chaos', ch:4, name:'混沌避难所', type:'dungeon', theme:'hell', w:44, h:36, seed:4102, rooms:9, mobs:['hulk','wraith','horned'], mobCount:20, next:'harrogath'},
+
+  {id:'harrogath', ch:5, name:'哈洛加斯', type:'town', theme:'ice', w:28, h:20, seed:5101, next:'icefield',
+   town:[
+     {name:'长老尼拉塞克', tx:6,  ty:5,  lines:['巴尔的军团就在城墙之外。','这座山，是我们最后的防线。'], kind:'warrior'},
+     {name:'铁匠拉苏克',   tx:20, ty:5,  lines:['我的锤子从不落空。','拿材料来，我给你打把能劈开地狱的刀。'], kind:'smith'},
+     {name:'安亚',         tx:13, ty:13, lines:['世界之石……正在被腐化。','你必须赶到山顶，在一切太晚之前。'], kind:'mage'}
+   ]},
+  {id:'icefield',   ch:5, name:'冰封苔原',     type:'dungeon', theme:'ice', w:42, h:34, seed:5102, rooms:8,  mobs:['icefiend','wraith'], mobCount:18, next:'worldstone'},
+  {id:'worldstone', ch:5, name:'世界之石要塞', type:'dungeon', theme:'ice', w:44, h:36, seed:5103, rooms:10, mobs:['hellspawn','icefiend','hulk'], mobCount:22, next:null},
+];
+
+/* =========================================================
+   地图生成
+   ========================================================= */
+function overlapRect(a,b,pad){
+  return a.x-pad < b.x+b.w && a.x+a.w+pad > b.x &&
+         a.y-pad < b.y+b.h && a.y+a.h+pad > b.y;
+}
+function carveRect(g,w,h,x,y,ww,hh){
+  for(let j=y;j<y+hh;j++){
+    for(let i=x;i<x+ww;i++){
+      if(i>0 && j>0 && i<w-1 && j<h-1) g[j*w+i] = 0;
+    }
+  }
+}
+function carveCorridor(g,w,h,a,b,rnd){
+  const width = 2;
+  let x = a.x, y = a.y;
+  const digH = ()=>{ while(x!==b.x){ x += Math.sign(b.x-x); carveRect(g,w,h,x,y,width+1,width+1); } };
+  const digV = ()=>{ while(y!==b.y){ y += Math.sign(b.y-y); carveRect(g,w,h,x,y,width+1,width+1); } };
+  if(rnd() < 0.5){ digH(); digV(); } else { digV(); digH(); }
+}
+
+function genDungeon(seed,w,h,roomCount){
+  const rnd = mulberry32(seed);
+  const grid = new Uint8Array(w*h).fill(1);
+  const rooms = [];
+  let tries = 0;
+  while(rooms.length < roomCount && tries < 400){
+    tries++;
+    const rw = 6 + Math.floor(rnd()*7);
+    const rh = 5 + Math.floor(rnd()*6);
+    const rx = 2 + Math.floor(rnd()*(w-rw-4));
+    const ry = 2 + Math.floor(rnd()*(h-rh-4));
+    const r = {x:rx,y:ry,w:rw,h:rh};
+    if(rooms.some(o=>overlapRect(o,r,2))) continue;
+    rooms.push(r);
+    carveRect(grid,w,h,rx,ry,rw,rh);
+  }
+  if(!rooms.length){ rooms.push({x:2,y:2,w:w-4,h:h-4}); carveRect(grid,w,h,2,2,w-4,h-4); }
+  const ctr = r => ({x: r.x + (r.w>>1), y: r.y + (r.h>>1)});
+  for(let i=1;i<rooms.length;i++) carveCorridor(grid,w,h,ctr(rooms[i-1]),ctr(rooms[i]),rnd);
+  for(let i=0;i<3 && rooms.length>3;i++){
+    const a = rooms[Math.floor(rnd()*rooms.length)];
+    const b = rooms[Math.floor(rnd()*rooms.length)];
+    carveCorridor(grid,w,h,ctr(a),ctr(b),rnd);
+  }
+  return {grid,w,h,rooms};
+}
+
+function genTown(seed,w,h){
+  const grid = new Uint8Array(w*h).fill(1);
+  carveRect(grid,w,h,2,2,w-4,h-4);
+  return {grid,w,h,rooms:[{x:2,y:2,w:w-4,h:h-4}]};
+}
+
+/* =========================================================
+   地图纹理（静态预渲染）
+   ========================================================= */
+function drawFloorTile(g, px, py, th, tx, ty){
+  const h = hash2(tx, ty);
+  const v = (h % 11) - 5;
+  g.fillStyle = `rgb(${th.floor[0]+v},${th.floor[1]+v},${th.floor[2]+v})`;
+  g.fillRect(px, py, TILE, TILE);
+
+  const ss = TILE / 2;
+  g.strokeStyle = 'rgba(0,0,0,0.28)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(px + ss, py); g.lineTo(px + ss, py + TILE);
+  g.moveTo(px, py + ss); g.lineTo(px + TILE, py + ss);
+  g.stroke();
+
+  for(let i=0;i<2;i++){
+    for(let j=0;j<2;j++){
+      const hh = hash2(tx*2+i, ty*2+j);
+      if(hh % 3 === 0){
+        g.fillStyle = `rgba(255,255,255,${0.025 + (hh%4)*0.01})`;
+        g.fillRect(px + i*ss + 1, py + j*ss + 1, ss-2, 2);
+      }
+      if(hh % 7 === 0){
+        g.strokeStyle = 'rgba(0,0,0,0.32)';
+        g.beginPath();
+        g.moveTo(px + i*ss + 4, py + j*ss + 4);
+        g.lineTo(px + i*ss + ss - 4, py + j*ss + ss - 4);
+        g.stroke();
+      }
+      if(hh % 13 === 0){
+        g.fillStyle = 'rgba(60,40,20,0.3)';
+        g.beginPath();
+        g.arc(px + i*ss + ss/2, py + j*ss + ss/2, 3, 0, 7);
+        g.fill();
+      }
+    }
+  }
+}
+
+function drawWallTile(g, px, py, th, tx, ty, map){
+  const h = hash2(tx, ty);
+  const v = (h % 7) - 3;
+  g.fillStyle = `rgb(${th.wall[0]+v},${th.wall[1]+v},${th.wall[2]+v})`;
+  g.fillRect(px, py, TILE, TILE);
+
+  const bw = TILE/2, bh = TILE/4;
+  g.strokeStyle = 'rgba(0,0,0,0.42)';
+  g.lineWidth = 1;
+  for(let row=0;row<4;row++){
+    const offset = (row%2) * bw/2;
+    g.beginPath();
+    g.moveTo(px, py + row*bh);
+    g.lineTo(px + TILE, py + row*bh);
+    g.stroke();
+    for(let col=-1;col<3;col++){
+      g.beginPath();
+      g.moveTo(px + col*bw + offset, py + row*bh);
+      g.lineTo(px + col*bw + offset, py + (row+1)*bh);
+      g.stroke();
+    }
+  }
+
+  g.fillStyle = 'rgba(255,255,255,0.05)';
+  g.fillRect(px, py, TILE, 2);
+
+  const below = (ty+1 < map.h) && (map.grid[(ty+1)*map.w+tx] === 0);
+  if(below){
+    g.fillStyle = `rgb(${th.wallTop[0]},${th.wallTop[1]},${th.wallTop[2]})`;
+    g.fillRect(px, py + TILE - 10, TILE, 10);
+    g.strokeStyle = 'rgba(0,0,0,0.3)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(px + TILE/2, py + TILE - 10);
+    g.lineTo(px + TILE/2, py + TILE);
+    g.stroke();
+    g.fillStyle = 'rgba(0,0,0,0.45)';
+    g.fillRect(px, py + TILE - 11, TILE, 1);
+  }
+}
+
+function renderMapLayer(map){
+  const c = document.createElement('canvas');
+  c.width  = map.w * TILE;
+  c.height = map.h * TILE;
+  const g = c.getContext('2d');
+  const th = map.theme;
+
+  for(let ty=0; ty<map.h; ty++){
+    for(let tx=0; tx<map.w; tx++){
+      if(map.grid[ty*map.w+tx] === 0)
+        drawFloorTile(g, tx*TILE, ty*TILE, th, tx, ty);
+    }
+  }
+  for(let ty=0; ty<map.h; ty++){
+    for(let tx=0; tx<map.w; tx++){
+      if(map.grid[ty*map.w+tx] === 1)
+        drawWallTile(g, tx*TILE, ty*TILE, th, tx, ty, map);
+    }
+  }
+  return c;
+}
+
+/* =========================================================
+   装饰物 & 掉落物生成
+   ========================================================= */
+function genDecos(map, floors){
+  const rnd = mulberry32(map.cfg.seed + 999);
+  const decos = [];
+  for(let y=1;y<map.h-1;y++){
+    for(let x=1;x<map.w-1;x++){
+      if(map.grid[y*map.w+x] !== 0) continue;
+      const nearWall =
+        map.grid[(y-1)*map.w+x]===1 || map.grid[(y+1)*map.w+x]===1 ||
+        map.grid[y*map.w+x-1]===1 || map.grid[y*map.w+x+1]===1;
+      if(!nearWall) continue;
+      if(rnd() > 0.13) continue;
+      const roll = rnd();
+      let type;
+      if(roll < 0.35) type = 'torch';
+      else if(roll < 0.6) type = 'barrel';
+      else if(roll < 0.8) type = 'crate';
+      else if(roll < 0.92) type = 'skull';
+      else type = 'rubble';
+      decos.push({
+        x: x*TILE + TILE/2 + (rnd()-0.5)*12,
+        y: y*TILE + TILE/2 + (rnd()-0.5)*12,
+        type, t: rnd()*6
+      });
+    }
+  }
+  return decos;
+}
+
+function genItems(map, floors){
+  const rnd = mulberry32(map.cfg.seed + 555);
+  const items = [];
+  let count = 0;
+  const maxItems = 10 + Math.floor(rnd()*6);
+  let tries = 0;
+  while(count < maxItems && tries < 500){
+    tries++;
+    const f = floors[Math.floor(rnd()*floors.length)];
+    const wx = f.x*TILE + TILE/2 + (rnd()-0.5)*20;
+    const wy = f.y*TILE + TILE/2 + (rnd()-0.5)*20;
+    if(Math.hypot(wx-map.spawn.x, wy-map.spawn.y) < 100) continue;
+    if(items.some(it => Math.hypot(it.x-wx, it.y-wy) < 40)) continue;
+    const roll = rnd();
+    let type;
+    if(roll < 0.45) type = 'gold';
+    else if(roll < 0.7) type = 'potion';
+    else if(roll < 0.88) type = 'sword';
+    else type = 'shield';
+    items.push({x:wx, y:wy, type, t: rnd()*6});
+    count++;
+  }
+  return items;
+}
+
+/* =========================================================
+   构建地图
+   ========================================================= */
+function buildMap(cfg){
+  const G = (cfg.type === 'town')
+    ? genTown(cfg.seed, cfg.w, cfg.h)
+    : genDungeon(cfg.seed, cfg.w, cfg.h, cfg.rooms || 6);
+
+  const {grid,w,h} = G;
+  const rnd = mulberry32(cfg.seed * 31 + 7);
+
+  const floors = [];
+  for(let y=1;y<h-1;y++){
+    for(let x=1;x<w-1;x++){
+      if(grid[y*w+x] === 0) floors.push({x,y});
+    }
+  }
+  if(!floors.length) floors.push({x:(w>>1), y:(h>>1)});
+
+  const spawnT = (cfg.type === 'town')
+    ? {x: Math.floor(w/2), y: Math.floor(h*0.72)}
+    : floors[Math.floor(rnd()*floors.length)];
+
+  let far = floors[0], farD = -1;
+  for(const f of floors){
+    const d = (f.x-spawnT.x)*(f.x-spawnT.x) + (f.y-spawnT.y)*(f.y-spawnT.y);
+    if(d > farD){ farD = d; far = f; }
+  }
+
+  const map = {
+    w, h, grid,
+    cfg,
+    theme: THEMES[cfg.theme] || THEMES.crypt,
+    spawn: {x: spawnT.x*TILE + TILE/2, y: spawnT.y*TILE + TILE/2},
+    mobs: [], npcs: [], portals: [], decos: [], items: []
+  };
+
+  if(cfg.next){
+    map.portals.push({
+      x: far.x*TILE + TILE/2,
+      y: far.y*TILE + TILE/2,
+      to: cfg.next, r: 24, t: Math.random()*6
+    });
+  }
+
+  if(cfg.town){
+    for(const t of cfg.town){
+      map.npcs.push({
+        x: t.tx*TILE + TILE/2,
+        y: t.ty*TILE + TILE/2,
+        r: 13, name: t.name, lines: t.lines,
+        kind: t.kind || 'warrior', bob: Math.random()*6
+      });
+    }
+  }
+
+  if(cfg.mobs && cfg.mobs.length){
+    const count = cfg.mobCount || 12;
+    const scale = 1 + (cfg.ch - 1) * 0.55;
+    let placed = 0, guard = 0;
+    while(placed < count && guard < 900){
+      guard++;
+      const f = floors[Math.floor(rnd()*floors.length)];
+      const wx = f.x*TILE + TILE/2;
+      const wy = f.y*TILE + TILE/2;
+      if(Math.hypot(wx-map.spawn.x, wy-map.spawn.y) < 260) continue;
+      if(map.mobs.some(m => Math.hypot(m.x-wx, m.y-wy) < 54)) continue;
+      const type = cfg.mobs[Math.floor(rnd()*cfg.mobs.length)];
+      map.mobs.push(makeMob(type, wx, wy, scale));
+      placed++;
+    }
+  }
+
+  map.decos = genDecos(map, floors);
+  map.items = genItems(map, floors);
+  map.layer = renderMapLayer(map);
+  return map;
+}
+
+function makeMob(type, x, y, scale){
+  const t = MOBS[type];
+  return {
+    type, x, y, r: t.r, name: t.name, col: t.col,
+    hp: Math.round(t.hp*scale), maxHp: Math.round(t.hp*scale),
+    atk: t.atk*scale, xp: Math.round(t.xp*scale),
+    speed: t.speed, atkCd: 0, hitFlash: 0, aggro: false,
+    wanderT: Math.random()*3, wx: 0, wy: 0,
+    anim: Math.random()*10
+  };
+}
+
+/* =========================================================
+   玩家 / 状态
+   ========================================================= */
+const player = {
+  x:0, y:0, r:11,
+  hp:120, maxHp:120,
+  lvl:1, xp:0, xpNext:70,
+  atk:10, gold:0,
+  speed:170, atkCd:0, atkRate:0.6, range:62,
+  facing:0, hitFlash:0, swing:0, dead:false, moving:false
+};
+
+const state = {
+  map: null,
+  t: 0,
+  cam: {x:0, y:0},
+  fx: [],
+  joy: {x:0, y:0, active:false},
+  keys: {},
+  paused: true,
+  portalCd: 0,
+  nearNpc: null,
+  started: false
+};
+
+/* =========================================================
+   碰撞
+   ========================================================= */
+function collide(x, y, r){
+  const m = state.map;
+  if(!m) return true;
+  const pts = [
+    [x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r],
+    [x,y-r],[x,y+r],[x-r,y],[x+r,y]
+  ];
+  for(let i=0;i<pts.length;i++){
+    const tx = Math.floor(pts[i][0]/TILE);
+    const ty = Math.floor(pts[i][1]/TILE);
+    if(tx<0 || ty<0 || tx>=m.w || ty>=m.h) return true;
+    if(m.grid[ty*m.w+tx] === 1) return true;
+  }
+  return false;
+}
+function moveEntity(e, dx, dy, dt){
+  const nx = e.x + dx*dt;
+  const ny = e.y + dy*dt;
+  if(!collide(nx, e.y, e.r)) e.x = nx;
+  if(!collide(e.x, ny, e.r)) e.y = ny;
+}
+
+/* =========================================================
+   特效 / 飘字
+   ========================================================= */
+function addFx(x, y, text, color){
+  state.fx.push({x, y, text, color, life:0.9, max:0.9, vy:-42});
+}
+function updateFx(dt){
+  for(let i=state.fx.length-1;i>=0;i--){
+    const f = state.fx[i];
+    f.life -= dt;
+    f.y += f.vy*dt;
+    f.vy *= 0.94;
+    if(f.life <= 0) state.fx.splice(i,1);
+  }
+}
+
+/* =========================================================
+   战斗
+   ========================================================= */
+function gainXp(n){
+  player.xp += n;
+  while(player.xp >= player.xpNext){
+    player.xp -= player.xpNext;
+    player.lvl++;
+    player.xpNext = Math.floor(player.xpNext * 1.42);
+    player.maxHp += 20;
+    player.hp = player.maxHp;
+    player.atk += 3;
+    addFx(player.x, player.y-24, '升级！', '#ffd36b');
+    toast('等级提升  Lv.' + player.lvl);
+  }
+}
+
+function damageMob(m, dmg){
+  m.hp -= dmg;
+  m.hitFlash = 0.14;
+  m.aggro = true;
+  addFx(m.x + rand(-8,8), m.y - m.r - 6, '-'+dmg, '#ff9a6b');
+  if(m.hp <= 0){
+    const i = state.map.mobs.indexOf(m);
+    if(i >= 0) state.map.mobs.splice(i,1);
+    gainXp(m.xp);
+    player.gold += 1 + Math.floor(Math.random()*5);
+    addFx(m.x, m.y - 10, '+' + m.xp + ' XP', '#8fc0e0');
+  }
+}
+
+function damagePlayer(dmg){
+  if(player.dead) return;
+  player.hp -= dmg;
+  player.hitFlash = 0.18;
+  addFx(player.x + rand(-6,6), player.y - 22, '-'+dmg, '#ff4a3a');
+  if(player.hp <= 0){
+    player.hp = 0;
+    player.dead = true;
+    state.paused = true;
+    document.getElementById('death').classList.remove('hidden');
+  }
+}
+
+/* =========================================================
+   更新
+   ========================================================= */
+function updatePlayer(dt){
+  const p = player;
+  p.atkCd -= dt;
+  p.hitFlash -= dt;
+  if(p.swing > 0) p.swing -= dt;
+
+  let dx = 0, dy = 0;
+  if(state.joy.active){ dx = state.joy.x; dy = state.joy.y; }
+  else {
+    if(state.keys['arrowleft']  || state.keys['a']) dx -= 1;
+    if(state.keys['arrowright'] || state.keys['d']) dx += 1;
+    if(state.keys['arrowup']    || state.keys['w']) dy -= 1;
+    if(state.keys['arrowdown']  || state.keys['s']) dy += 1;
+  }
+  const len = Math.hypot(dx,dy);
+  if(len > 0.12){
+    p.moving = true;
+    let nx = dx, ny = dy;
+    const l2 = Math.hypot(nx,ny);
+    if(l2 > 1){ nx /= l2; ny /= l2; }
+    p.facing = Math.atan2(ny, nx);
+    moveEntity(p, nx*p.speed, ny*p.speed, dt);
+  } else {
+    p.moving = false;
+  }
+
+  if(p.atkCd <= 0){
+    let target = null, best = p.range;
+    for(const m of state.map.mobs){
+      const d = Math.hypot(m.x-p.x, m.y-p.y) - m.r;
+      if(d < best){ best = d; target = m; }
+    }
+    if(target){
+      p.atkCd = p.atkRate;
+      p.swing = 0.16;
+      const dmg = Math.max(1, Math.round(p.atk * (0.85 + Math.random()*0.3)));
+      damageMob(target, dmg);
+    }
+  }
+}
+
+function updateMobs(dt){
+  const p = player;
+  for(const m of state.map.mobs){
+    m.atkCd -= dt;
+    m.hitFlash -= dt;
+    m.anim += dt;
+
+    const d = Math.hypot(m.x-p.x, m.y-p.y);
+
+    if(d < 240) m.aggro = true;
+    if(d > 460) m.aggro = false;
+
+    if(m.aggro){
+      const touchDist = m.r + p.r + 3;
+      if(d > touchDist){
+        const a = Math.atan2(p.y-m.y, p.x-m.x);
+        moveEntity(m, Math.cos(a)*m.speed, Math.sin(a)*m.speed, dt);
+      } else if(m.atkCd <= 0){
+        m.atkCd = 1.05;
+        const dmg = Math.max(1, Math.round(m.atk * (0.8 + Math.random()*0.4)));
+        damagePlayer(dmg);
+      }
+    } else {
+      m.wanderT -= dt;
+      if(m.wanderT <= 0){
+        m.wanderT = 1.6 + Math.random()*2.4;
+        const a = Math.random()*Math.PI*2;
+        m.wx = Math.cos(a)*0.4;
+        m.wy = Math.sin(a)*0.4;
+      }
+      if(m.wx || m.wy) moveEntity(m, m.wx*m.speed*0.45, m.wy*m.speed*0.45, dt);
+    }
+  }
+}
+
+function updateItems(dt){
+  const items = state.map.items;
+  if(!items) return;
+  for(let i=items.length-1;i>=0;i--){
+    const it = items[i];
+    const d = Math.hypot(it.x - player.x, it.y - player.y);
+    if(d < 30){
+      if(it.type === 'gold'){
+        const gold = 5 + Math.floor(Math.random()*15);
+        player.gold += gold;
+        addFx(it.x, it.y - 10, '+' + gold + 'G', '#e0c040');
+      } else if(it.type === 'potion'){
+        const heal = 20 + Math.floor(player.lvl * 5);
+        player.hp = Math.min(player.maxHp, player.hp + heal);
+        addFx(it.x, it.y - 10, '+' + heal + 'HP', '#ff6a6a');
+      } else {
+        player.gold += 2 + Math.floor(Math.random()*6);
+        addFx(it.x, it.y - 10, '拾取', '#a0c0ff');
+      }
+      items.splice(i, 1);
+    }
+  }
+}
+
+function checkPortals(dt){
+  state.portalCd -= dt;
+  if(state.portalCd > 0) return;
+  for(const pt of state.map.portals){
+    if(Math.hypot(pt.x-player.x, pt.y-player.y) < 30){
+      state.portalCd = 2.0;
+      goMap(pt.to);
+      return;
+    }
+  }
+}
+
+function checkNpc(){
+  let best = null, bestD = 999;
+  for(const n of state.map.npcs){
+    const d = Math.hypot(n.x-player.x, n.y-player.y);
+    if(d < 85 && d < bestD){ bestD = d; best = n; }
+  }
+  state.nearNpc = best;
+  document.getElementById('talkBtn').classList.toggle('hidden', !best);
+}
+
+/* =========================================================
+   地图切换
+   ========================================================= */
+function goMap(id){
+  const cfg = MAPS.find(m => m.id === id);
+  if(!cfg) return;
+  const m = buildMap(cfg);
+  state.map = m;
+  player.x = m.spawn.x;
+  player.y = m.spawn.y;
+  state.fx.length = 0;
+  state.portalCd = 1.2;
+  document.getElementById('locName').textContent =
+    (cfg.type === 'town' ? '安全区 · ' : '') + cfg.name;
+  toast(cfg.name);
+  save();
+}
+
+/* =========================================================
+   =========================================================
+   精灵绘制 —— 全部手工矢量
+   =========================================================
+   ========================================================= */
+
+/* ---- 玩家：战士 ---- */
+function drawPlayer(){
+  const p = player;
+  const walk = p.moving ? p.moving ? state.t * 13 : 0 : 0;
+  const bob = p.moving ? Math.abs(Math.sin(state.t * 13)) * 1.6 : Math.sin(state.t*2)*0.6;
+  const faceLeft = Math.cos(p.facing) < 0;
+  const legSwing = p.moving ? Math.sin(state.t * 13) * 0.35 : 0;
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(0, 11, 11, 4.5, 0, 0, 7);
+  ctx.fill();
+
+  if(faceLeft) ctx.scale(-1, 1);
+
+  /* 后腿 */
+  ctx.save();
+  ctx.translate(-2, 0);
+  ctx.rotate(-legSwing * 0.35);
+  ctx.fillStyle = '#2e2214';
+  rrect(ctx, -4, 2, 5, 10, 2); ctx.fill();
+  ctx.fillStyle = '#15100a';
+  rrect(ctx, -5, 10, 7, 3, 1); ctx.fill();
+  ctx.restore();
+
+  /* 前腿 */
+  ctx.save();
+  ctx.translate(2, 0);
+  ctx.rotate(legSwing * 0.35);
+  ctx.fillStyle = '#3a2a1a';
+  rrect(ctx, -1, 2, 5, 10, 2); ctx.fill();
+  ctx.fillStyle = '#1a1208';
+  rrect(ctx, -1, 10, 7, 3, 1); ctx.fill();
+  ctx.restore();
+
+  /* 披风 */
+  ctx.fillStyle = '#5a1414';
+  ctx.beginPath();
+  ctx.moveTo(-5, -8 + bob);
+  ctx.quadraticCurveTo(-11, 4 + bob, -8, 10 + bob);
+  ctx.lineTo(-1, 8 + bob);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#7a2020';
+  ctx.beginPath();
+  ctx.moveTo(-4, -6 + bob);
+  ctx.quadraticCurveTo(-7, 2 + bob, -6, 7 + bob);
+  ctx.lineTo(-3, 6 + bob);
+  ctx.closePath();
+  ctx.fill();
+
+  /* 躯干 — 链甲 + 胸甲 */
+  ctx.fillStyle = '#3f3f4c';
+  rrect(ctx, -6, -10 + bob, 12, 15, 4); ctx.fill();
+  ctx.fillStyle = '#5a5a6e';
+  rrect(ctx, -5.5, -9 + bob, 11, 8, 3); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fillRect(-4.5, -8 + bob, 2, 6);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillRect(-5.5, -2 + bob, 11, 1);
+
+  /* 肩甲 */
+  ctx.fillStyle = '#6a6a80';
+  ctx.beginPath(); ctx.ellipse(-6, -8 + bob, 3.5, 3, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(6, -8 + bob, 3.5, 3, 0, 0, 7); ctx.fill();
+
+  /* 腰带 */
+  ctx.fillStyle = '#8a6a2a';
+  ctx.fillRect(-6, 1 + bob, 12, 2.2);
+  ctx.fillStyle = '#c8a15a';
+  ctx.fillRect(-1.2, 0.6 + bob, 2.4, 2.8);
+
+  /* 后臂 */
+  ctx.fillStyle = '#4a4a58';
+  ctx.save();
+  ctx.translate(-7, -6 + bob);
+  ctx.rotate(0.35 + legSwing*0.2);
+  rrect(ctx, -2, 0, 4, 9, 2); ctx.fill();
+  ctx.restore();
+
+  /* 头部 */
+  ctx.fillStyle = '#c99b76';
+  ctx.beginPath(); ctx.arc(0, -14 + bob, 5.6, 0, 7); ctx.fill();
+  ctx.fillStyle = '#a87a56';
+  ctx.beginPath(); ctx.arc(0, -13 + bob, 5.6, 0.2, Math.PI-0.2); ctx.fill();
+
+  /* 头盔 */
+  ctx.fillStyle = '#6a6a7a';
+  ctx.beginPath();
+  ctx.arc(0, -15 + bob, 6.6, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#8a8a9a';
+  ctx.fillRect(-6.6, -15.5 + bob, 13.2, 2.2);
+  ctx.fillStyle = '#5a5a6a';
+  ctx.fillRect(-1, -17 + bob, 2, 6);
+  /* 羽饰 */
+  ctx.fillStyle = '#c02020';
+  ctx.beginPath();
+  ctx.moveTo(0.5, -21 + bob);
+  ctx.quadraticCurveTo(5, -18 + bob, 2.5, -13.5 + bob);
+  ctx.lineTo(-0.5, -14.5 + bob);
+  ctx.closePath();
+  ctx.fill();
+
+  /* 眼睛 */
+  ctx.fillStyle = '#1a1008';
+  ctx.fillRect(2.2, -14.8 + bob, 1.6, 1.6);
+
+  /* 前臂 + 剑 */
+  const swingAngle = p.swing > 0 ? (p.swing/0.16) * 1.9 - 0.95 : 0.28;
+  ctx.save();
+  ctx.translate(7, -5 + bob);
+  ctx.rotate(swingAngle);
+  /* 前臂 */
+  ctx.fillStyle = '#4a4a58';
+  rrect(ctx, -2, -1, 4, 9, 2); ctx.fill();
+  /* 剑刃 */
+  ctx.fillStyle = p.swing > 0 ? '#ffffdd' : '#b8c0c8';
+  rrect(ctx, -1.6, -18, 3.2, 18, 1); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.fillRect(-1.6, -18, 1.2, 18);
+  /* 护手 */
+  ctx.fillStyle = '#d0a040';
+  ctx.fillRect(-4.5, 0, 9, 2.2);
+  /* 剑柄 */
+  ctx.fillStyle = '#5a3a1a';
+  rrect(ctx, -1.2, 2.2, 2.4, 5, 1); ctx.fill();
+  /* 剑柄尾 */
+  ctx.fillStyle = '#d0a040';
+  ctx.beginPath(); ctx.arc(0, 7.8, 1.8, 0, 7); ctx.fill();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+/* ---- 怪物精灵 ---- */
+function drawMobSprite(m){
+  const t = state.t;
+  const moving = m.aggro;
+  const bob = moving ? Math.abs(Math.sin(t*10 + m.anim)) * 1.5 : Math.sin(t*2 + m.anim)*0.8;
+  const faceLeft = Math.cos(Math.atan2(player.y-m.y, player.x-m.x)) < 0;
+
+  ctx.save();
+  ctx.translate(m.x, m.y);
+
+  /* 阴影 */
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.beginPath();
+  ctx.ellipse(0, m.r*0.75, m.r*0.9, m.r*0.38, 0, 0, 7);
+  ctx.fill();
+
+  if(faceLeft) ctx.scale(-1, 1);
+
+  const flash = m.hitFlash > 0;
+  const type = m.type;
+
+  if(type === 'fallen'){
+    /* 堕落者：矮小红色恶魔 */
+    const col = flash ? '#ffffff' : '#8a2f22';
+    ctx.fillStyle = col;
+    rrect(ctx, -7, -8 + bob, 14, 12, 4); ctx.fill();
+    /* 腿 */
+    ctx.fillStyle = '#6a1a12';
+    ctx.fillRect(-6, 2 + bob, 4, 8);
+    ctx.fillRect(2, 2 + bob, 4, 8);
+    /* 头 */
+    ctx.fillStyle = flash ? '#fff' : '#a03a2a';
+    ctx.beginPath(); ctx.arc(0, -12 + bob, 6, 0, 7); ctx.fill();
+    /* 角 */
+    ctx.fillStyle = '#2a0a0a';
+    ctx.beginPath();
+    ctx.moveTo(-4, -16 + bob); ctx.lineTo(-6, -21 + bob); ctx.lineTo(-2, -17 + bob);
+    ctx.moveTo(4, -16 + bob); ctx.lineTo(6, -21 + bob); ctx.lineTo(2, -17 + bob);
+    ctx.fill();
+    /* 眼睛 */
+    ctx.fillStyle = '#ffd020';
+    ctx.beginPath(); ctx.arc(-2.5, -13 + bob, 1.4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2.5, -13 + bob, 1.4, 0, 7); ctx.fill();
+    /* 爪子 */
+    ctx.fillStyle = '#c8b8a0';
+    ctx.fillRect(7, -4 + bob, 4, 2);
+    ctx.fillRect(7, 0 + bob, 4, 2);
+
+  } else if(type === 'zombie'){
+    /* 行尸：腐烂绿色 */
+    const col = flash ? '#ffffff' : '#3f5a3a';
+    ctx.fillStyle = col;
+    rrect(ctx, -8, -10 + bob, 16, 16, 5); ctx.fill();
+    /* 破烂衣服 */
+    ctx.fillStyle = '#2a3a28';
+    rrect(ctx, -7, 0 + bob, 14, 6, 2); ctx.fill();
+    /* 腿 */
+    ctx.fillStyle = '#2e3e2a';
+    ctx.fillRect(-6, 4 + bob, 4, 8);
+    ctx.fillRect(2, 4 + bob, 4, 8);
+    /* 拖拽的手臂 */
+    ctx.fillStyle = flash ? '#fff' : '#4a6a44';
+    ctx.save();
+    ctx.translate(-8, -6 + bob);
+    ctx.rotate(Math.sin(t*4 + m.anim) * 0.15);
+    rrect(ctx, -3, 0, 5, 11, 2); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(8, -6 + bob);
+    ctx.rotate(-0.3 + Math.sin(t*4 + m.anim) * 0.15);
+    rrect(ctx, -2, 0, 5, 11, 2); ctx.fill();
+    ctx.restore();
+    /* 头 */
+    ctx.fillStyle = flash ? '#fff' : '#5a7a52';
+    ctx.beginPath(); ctx.arc(0, -14 + bob, 6, 0, 7); ctx.fill();
+    /* 烂脸 */
+    ctx.fillStyle = '#2a1a1a';
+    ctx.beginPath(); ctx.arc(-2.5, -15 + bob, 1.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2.5, -15 + bob, 1.6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#1a0a0a';
+    ctx.fillRect(-1, -11 + bob, 2, 3);
+
+  } else if(type === 'skeleton'){
+    /* 骷髅战士 */
+    const col = flash ? '#ffffff' : '#c8c0a8';
+    /* 骨架身体 */
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, -6 + bob); ctx.lineTo(0, 6 + bob);
+    ctx.stroke();
+    /* 肋骨 */
+    ctx.lineWidth = 2;
+    for(let i=0;i<3;i++){
+      ctx.beginPath();
+      ctx.arc(0, -4 + i*4 + bob, 5, 0.15, Math.PI-0.15);
+      ctx.stroke();
+    }
+    /* 腿骨 */
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-2, 6 + bob); ctx.lineTo(-4, 14 + bob);
+    ctx.moveTo(2, 6 + bob); ctx.lineTo(4, 14 + bob);
+    ctx.stroke();
+    /* 头骨 */
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(0, -12 + bob, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#1a1a1a';
+    ctx.beginPath(); ctx.arc(-2.2, -12 + bob, 1.8, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2.2, -12 + bob, 1.8, 0, 7); ctx.fill();
+    ctx.fillRect(-1, -8 + bob, 2, 2);
+    /* 红眼 */
+    ctx.fillStyle = '#ff3020';
+    ctx.beginPath(); ctx.arc(-2.2, -12 + bob, 0.8, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2.2, -12 + bob, 0.8, 0, 7); ctx.fill();
+    /* 锈剑 */
+    ctx.save();
+    ctx.translate(7, -8 + bob);
+    ctx.rotate(0.3 + Math.sin(t*3 + m.anim)*0.1);
+    ctx.fillStyle = '#7a6a4a';
+    ctx.fillRect(-1, -10, 2.5, 14);
+    ctx.fillStyle = '#5a4a2a';
+    ctx.fillRect(-3, 2, 6, 1.8);
+    ctx.restore();
+
+  } else if(type === 'bat'){
+    /* 吸血蝠 */
+    const flap = Math.sin(t*18 + m.anim) * 0.8;
+    /* 翅膀 */
+    ctx.fillStyle = flash ? '#fff' : '#3a1a3a';
+    ctx.save();
+    ctx.translate(-4, -4 + bob);
+    ctx.rotate(-0.4 + flap);
+    ctx.beginPath();
+    ctx.moveTo(0,0); ctx.quadraticCurveTo(-10,-6,-14,0);
+    ctx.quadraticCurveTo(-10,2,-12,6);
+    ctx.quadraticCurveTo(-6,2,0,0);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(4, -4 + bob);
+    ctx.rotate(0.4 - flap);
+    ctx.beginPath();
+    ctx.moveTo(0,0); ctx.quadraticCurveTo(10,-6,14,0);
+    ctx.quadraticCurveTo(10,2,12,6);
+    ctx.quadraticCurveTo(6,2,0,0);
+    ctx.fill();
+    ctx.restore();
+    /* 身体 */
+    ctx.fillStyle = flash ? '#fff' : '#5a2a5a';
+    ctx.beginPath(); ctx.ellipse(0, -2 + bob, 5, 6, 0, 0, 7); ctx.fill();
+    /* 头 */
+    ctx.fillStyle = flash ? '#fff' : '#7a3a7a';
+    ctx.beginPath(); ctx.arc(0, -8 + bob, 4, 0, 7); ctx.fill();
+    /* 耳朵 */
+    ctx.beginPath();
+    ctx.moveTo(-2, -11 + bob); ctx.lineTo(-3, -15 + bob); ctx.lineTo(0, -11 + bob);
+    ctx.moveTo(2, -11 + bob); ctx.lineTo(3, -15 + bob); ctx.lineTo(0, -11 + bob);
+    ctx.fill();
+    /* 红眼 */
+    ctx.fillStyle = '#ff2020';
+    ctx.beginPath(); ctx.arc(-1.5, -8 + bob, 1, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(1.5, -8 + bob, 1, 0, 7); ctx.fill();
+
+  } else if(type === 'scarab'){
+    /* 圣甲虫 */
+    ctx.fillStyle = flash ? '#fff' : '#2f6a6a';
+    ctx.beginPath(); ctx.ellipse(0, 0 + bob, 10, 8, 0, 0, 7); ctx.fill();
+    /* 壳纹 */
+    ctx.strokeStyle = '#1a4a4a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -7 + bob); ctx.lineTo(0, 7 + bob);
+    ctx.stroke();
+    /* 腿 */
+    ctx.strokeStyle = '#1a4a4a';
+    ctx.lineWidth = 2;
+    for(let i=-1;i<=1;i++){
+      ctx.beginPath();
+      ctx.moveTo(-8, i*4 + bob); ctx.lineTo(-13, i*4 - 2 + bob);
+      ctx.moveTo(8, i*4 + bob); ctx.lineTo(13, i*4 - 2 + bob);
+      ctx.stroke();
+    }
+    /* 头 */
+    ctx.fillStyle = flash ? '#fff' : '#3a8a8a';
+    ctx.beginPath(); ctx.arc(0, -6 + bob, 5, 0, 7); ctx.fill();
+    /* 眼 */
+    ctx.fillStyle = '#ffd040';
+    ctx.beginPath(); ctx.arc(-2, -7 + bob, 1.2, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2, -7 + bob, 1.2, 0, 7); ctx.fill();
+
+  } else if(type === 'vulture'){
+    /* 秃鹫魔 */
+    const flap = Math.sin(t*14 + m.anim) * 0.6;
+    ctx.fillStyle = flash ? '#fff' : '#5a3a1a';
+    ctx.save();
+    ctx.translate(-3, -4 + bob);
+    ctx.rotate(-0.3 + flap);
+    ctx.beginPath();
+    ctx.moveTo(0,0); ctx.quadraticCurveTo(-9,-8,-15,-2);
+    ctx.quadraticCurveTo(-10,0,-13,6);
+    ctx.quadraticCurveTo(-6,2,0,0);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(3, -4 + bob);
+    ctx.rotate(0.3 - flap);
+    ctx.beginPath();
+    ctx.moveTo(0,0); ctx.quadraticCurveTo(9,-8,15,-2);
+    ctx.quadraticCurveTo(10,0,13,6);
+    ctx.quadraticCurveTo(6,2,0,0);
+    ctx.fill();
+    ctx.restore();
+    /* 身体 */
+    ctx.fillStyle = flash ? '#fff' : '#7a5a2a';
+    ctx.beginPath(); ctx.ellipse(0, -2 + bob, 6, 7, 0, 0, 7); ctx.fill();
+    /* 头 */
+    ctx.fillStyle = flash ? '#fff' : '#9a7a4a';
+    ctx.beginPath(); ctx.arc(0, -10 + bob, 5, 0, 7); ctx.fill();
+    /* 喙 */
+    ctx.fillStyle = '#3a2a10';
+    ctx.beginPath();
+    ctx.moveTo(0, -10 + bob); ctx.lineTo(6, -8 + bob); ctx.lineTo(0, -7 + bob);
+    ctx.fill();
+    /* 眼 */
+    ctx.fillStyle = '#ff6020';
+    ctx.beginPath(); ctx.arc(1, -11 + bob, 1.3, 0, 7); ctx.fill();
+
+  } else if(type === 'viper'){
+    /* 利爪蝮蛇 */
+    ctx.fillStyle = flash ? '#fff' : '#3a6a2a';
+    /* 盘起的身体 */
+    ctx.beginPath();
+    ctx.ellipse(0, 4 + bob, 11, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = flash ? '#fff' : '#4a7a3a';
+    ctx.beginPath();
+    ctx.ellipse(0, 2 + bob, 8, 5, 0, 0, 7); ctx.fill();
+    /* 上半身 */
+    ctx.fillStyle = flash ? '#fff' : '#4a7a3a';
+    rrect(ctx, -5, -12 + bob, 10, 15, 4); ctx.fill();
+    /* 头 */
+    ctx.fillStyle = flash ? '#fff' : '#5a8a4a';
+    ctx.beginPath(); ctx.arc(0, -16 + bob, 5.5, 0, 7); ctx.fill();
+    /* 蛇眼 */
+    ctx.fillStyle = '#ffd020';
+    ctx.beginPath(); ctx.ellipse(-2, -17 + bob, 1.4, 1, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(2, -17 + bob, 1.4, 1, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#1a1a00';
+    ctx.beginPath(); ctx.arc(-2, -17 + bob, 0.5, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2, -17 + bob, 0.5, 0, 7); ctx.fill();
+    /* 舌头 */
+    ctx.strokeStyle = '#c02020';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, -13 + bob);
+    ctx.lineTo(0, -11 + bob);
+    ctx.lineTo(-1.5, -9.5 + bob);
+    ctx.moveTo(0, -11 + bob); ctx.lineTo(1.5, -9.5 + bob);
+    ctx.stroke();
+    /* 利爪 */
+    ctx.fillStyle = '#c8b8a0';
+    ctx.fillRect(6, -6 + bob, 5, 1.8);
+    ctx.fillRect(6, -3 + bob, 5, 1.8);
+
+  } else if(type === 'zealot'){
+    /* 狂热者：红袍 */
+    ctx.fillStyle = flash ? '#fff' : '#7a2a3a';
+    rrect(ctx, -8, -8 + bob, 16, 16, 5); ctx.fill();
+    /* 兜帽 */
+    ctx.fillStyle = flash ? '#fff' : '#9a3a4a';
+    ctx.beginPath();
+    ctx.moveTo(-7, -8 + bob);
+    ctx.quadraticCurveTo(0, -22 + bob, 7, -8 + bob);
+    ctx.closePath();
+    ctx.fill();
+    /* 暗影脸 */
+    ctx.fillStyle = '#1a0a0a';
+    ctx.beginPath(); ctx.arc(0, -10 + bob, 4.5, 0, 7); ctx.fill();
+    /* 红眼 */
+    ctx.fillStyle = '#ff2020';
+    ctx.beginPath(); ctx.arc(-1.8, -11 + bob, 1.2, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(1.8, -11 + bob, 1.2, 0, 7); ctx.fill();
+    /* 长袍下摆 */
+    ctx.fillStyle = '#5a1a2a';
+    ctx.beginPath();
+    ctx.moveTo(-8, 4 + bob); ctx.lineTo(-10, 14 + bob);
+    ctx.lineTo(10, 14 + bob); ctx.lineTo(8, 4 + bob);
+    ctx.fill();
+    /* 献祭匕首 */
+    ctx.save();
+    ctx.translate(8, -4 + bob);
+    ctx.rotate(0.4 + Math.sin(t*2 + m.anim)*0.1);
+    ctx.fillStyle = '#b0b8c0';
+    ctx.beginPath();
+    ctx.moveTo(0, -8); ctx.lineTo(2, 0); ctx.lineTo(0, 4); ctx.lineTo(-2, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5a3a1a';
+    ctx.fillRect(-1, 4, 2, 4);
+    ctx.restore();
+
+  } else if(type === 'horned'){
+    /* 角魔 */
+    ctx.fillStyle = flash ? '#fff' : '#6a2a1a';
+    rrect(ctx, -10, -10 + bob, 20, 20, 6); ctx.fill();
+    /* 腿 */
+    ctx.fillStyle = '#4a1a0a';
+    ctx.fillRect(-7, 8 + bob, 5, 8);
+    ctx.fillRect(2, 8 + bob, 5, 8);
+    /* 手臂 */
+    ctx.fillStyle = flash ? '#fff' : '#7a3a2a';
+    rrect(ctx, -14, -8 + bob, 5, 14, 2); ctx.fill();
+    rrect(ctx, 9, -8 + bob, 5, 14, 2); ctx.fill();
+    /* 头 */
+    ctx.fillStyle = flash ? '#fff' : '#8a3a2a';
+    ctx.beginPath(); ctx.arc(0, -16 + bob, 7, 0, 7); ctx.fill();
+    /* 大角 */
+    ctx.fillStyle = '#2a1a0a';
+    ctx.beginPath();
+    ctx.moveTo(-5, -20 + bob);
+    ctx.quadraticCurveTo(-12, -26 + bob, -8, -30 + bob);
+    ctx.quadraticCurveTo(-6, -26 + bob, -2, -22 + bob);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(5, -20 + bob);
+    ctx.quadraticCurveTo(12, -26 + bob, 8, -30 + bob);
+    ctx.quadraticCurveTo(6, -26 + bob, 2, -22 + bob);
+    ctx.fill();
+    /* 眼睛 */
+    ctx.fillStyle = '#ff5010';
+    ctx.beginPath(); ctx.arc(-2.5, -17 + bob, 1.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2.5, -17 + bob, 1.6, 0, 7); ctx.fill();
+    /* 獠牙 */
+    ctx.fillStyle = '#e0d0a0';
+    ctx.beginPath();
+    ctx.moveTo(-2, -12 + bob); ctx.lineTo(-1, -9 + bob); ctx.lineTo(0, -12 + bob);
+    ctx.moveTo(2, -12 + bob); ctx.lineTo(1, -9 + bob); ctx.lineTo(0, -12 + bob);
+    ctx.fill();
+
+  } else if(type === 'wraith'){
+    /* 怨灵：漂浮幽灵 */
+    const float = Math.sin(t*2 + m.anim) * 2;
+    ctx.globalAlpha = 0.8;
+    /* 幽灵身体 */
+    const grd = ctx.createLinearGradient(0, -20 + bob + float, 0, 14 + bob + float);
+    grd.addColorStop(0, flash ? '#ffffff' : '#6a6aaa');
+    grd.addColorStop(1, 'rgba(74,74,122,0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.moveTo(-8, -8 + bob + float);
+    ctx.quadraticCurveTo(0, -22 + bob + float, 8, -8 + bob + float);
+    ctx.lineTo(10, 8 + bob + float);
+    ctx.quadraticCurveTo(5, 14 + bob + float, 0, 10 + bob + float);
+    ctx.quadraticCurveTo(-5, 14 + bob + float, -10, 8 + bob + float);
+    ctx.closePath();
+    ctx.fill();
+    /* 头部 */
+    ctx.fillStyle = flash ? '#fff' : '#8a8acc';
+    ctx.beginPath(); ctx.arc(0, -14 + bob + float, 5, 0, 7); ctx.fill();
+    /* 空洞的眼睛 */
+    ctx.fillStyle = '#0a0a1a';
+    ctx.beginPath(); ctx.arc(-2, -15 + bob + float, 1.4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2, -15 + bob + float, 1.4, 0, 7); ctx.fill();
+    /* 幽灵光 */
+    ctx.fillStyle = 'rgba(140,140,255,0.6)';
+    ctx.beginPath(); ctx.arc(-2, -15 + bob + float, 0.7, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2, -15 + bob + float, 0.7, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+
+  } else if(type === 'hulk'){
+    /* 血魔巨兽 */
+    ctx.fillStyle = flash ? '#fff' : '#8a1a1a';
+    rrect(ctx, -14, -14 + bob, 28, 26, 8); ctx.fill();
+    /* 肌肉高光 */
+    ctx.fillStyle = 'rgba(255,100,80,0.3)';
+    ctx.beginPath(); ctx.ellipse(-5, -8 + bob, 6, 5, -0.3, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(5, -8 + bob, 6, 5, 0.3, 0, 7); ctx.fill();
+    /* 腿 */
+    ctx.fillStyle = '#6a0a0a';
+    rrect(ctx, -12, 10 + bob, 8, 12, 3); ctx.fill();
+    rrect(ctx, 4, 10 + bob, 8, 12, 3); ctx.fill();
+    /* 手臂 */
+    ctx.fillStyle = flash ? '#fff' : '#9a2a1a';
+    rrect(ctx, -20, -10 + bob, 7, 18, 3); ctx.fill();
+    rrect(ctx, 13, -10 + bob, 7, 18, 3); ctx.fill();
+    /* 爪子 */
+    ctx.fillStyle = '#e0d0a0';
+    for(let i=0;i<3;i++){
+      ctx.beginPath();
+      ctx.moveTo(-20 + i*3, 8 + bob);
+      ctx.lineTo(-19 + i*3, 14 + bob);
+      ctx.lineTo(-17 + i*3, 8 + bob);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(13 + i*3, 8 + bob);
+      ctx.lineTo(14 + i*3, 14 + bob);
+      ctx.lineTo(16 + i*3, 8 + bob);
+      ctx.fill();
+    }
+    /* 头 */
+    ctx.fillStyle = flash ? '#fff' : '#a03a2a';
+    ctx.beginPath(); ctx.arc(0, -20 + bob, 9, 0, 7); ctx.fill();
+    /* 角 */
+    ctx.fillStyle = '#2a0a0a';
+    ctx.beginPath();
+    ctx.moveTo(-6, -26 + bob);
+    ctx.quadraticCurveTo(-16, -34 + bob, -10, -38 + bob);
+    ctx.quadraticCurveTo(-8, -32 + bob, -3, -27 + bob);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(6, -26 + bob);
+    ctx.quadraticCurveTo(16, -34 + bob, 10, -38 + bob);
+    ctx.quadraticCurveTo(8, -32 + bob, 3, -27 + bob);
+    ctx.fill();
+    /* 眼睛 */
+    ctx.fillStyle = '#ffd020';
+    ctx.beginPath(); ctx.arc(-3.5, -21 + bob, 2, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(3.5, -21 + bob, 2, 0, 7); ctx.fill();
+    /* 獠牙 */
+    ctx.fillStyle = '#f0e0c0';
+    ctx.beginPath();
+    ctx.moveTo(-4, -15 + bob); ctx.lineTo(-3, -10 + bob); ctx.lineTo(-1, -15 + bob);
+    ctx.moveTo(4, -15 + bob); ctx.lineTo(3, -10 + bob); ctx.lineTo(1, -15 + bob);
+    ctx.fill();
+
+  } else if(type === 'icefiend'){
+    /* 冰霜魔 */
+    ctx.fillStyle = flash ? '#fff' : '#3a6a9a';
+    rrect(ctx, -9, -10 + bob, 18, 18, 5); ctx.fill();
+    /* 冰晶高光 */
+    ctx.fillStyle = 'rgba(180,230,255,0.4)';
+    ctx.beginPath();
+    ctx.moveTo(-4, -8 + bob); ctx.lineTo(0, -4 + bob); ctx.lineTo(-2, 2 + bob);
+    ctx.closePath(); ctx.fill();
+    /* 腿 */
+    ctx.fillStyle = '#2a5a8a';
+    ctx.fillRect(-7, 8 + bob, 5, 8);
+    ctx.fillRect(2, 8 + bob, 5, 8);
+    /* 手臂 */
+    ctx.fillStyle = flash ? '#fff' : '#4a7aaa';
+    rrect(ctx, -14, -8 + bob, 5, 14, 2); ctx.fill();
+    rrect(ctx, 9, -8 + bob, 5, 14, 2); ctx.fill();
+    /* 冰刺 */
+    ctx.fillStyle = '#a0d8ff';
+    ctx.beginPath();
+    ctx.moveTo(-9, -6 + bob); ctx.lineTo(-14, -12 + bob); ctx.lineTo(-8, -8 + bob);
+    ctx.moveTo(9, -6 + bob); ctx.lineTo(14, -12 + bob); ctx.lineTo(8, -8 + bob);
+    ctx.moveTo(-9, 2 + bob); ctx.lineTo(-13, -2 + bob); ctx.lineTo(-8, 0 + bob);
+    ctx.moveTo(9, 2 + bob); ctx.lineTo(13, -2 + bob); ctx.lineTo(8, 0 + bob);
+    ctx.fill();
+    /* 头 */
+    ctx.fillStyle = flash ? '#fff' : '#5a8ab0';
+    ctx.beginPath(); ctx.arc(0, -16 + bob, 7, 0, 7); ctx.fill();
+    /* 冰冠 */
+    ctx.fillStyle = '#b0e0ff';
+    ctx.beginPath();
+    ctx.moveTo(-6, -20 + bob);
+    ctx.lineTo(-4, -27 + bob);
+    ctx.lineTo(-1, -21 + bob);
+    ctx.lineTo(2, -28 + bob);
+    ctx.lineTo(4, -21 + bob);
+    ctx.lineTo(7, -26 + bob);
+    ctx.lineTo(6, -20 + bob);
+    ctx.closePath();
+    ctx.fill();
+    /* 眼睛 */
+    ctx.fillStyle = '#c0f0ff';
+    ctx.beginPath(); ctx.arc(-2.5, -17 + bob, 1.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2.5, -17 + bob, 1.6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#1a3a5a';
+    ctx.beginPath(); ctx.arc(-2.5, -17 + bob, 0.7, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2.5, -17 + bob, 0.7, 0, 7); ctx.fill();
+
+  } else if(type === 'hellspawn'){
+    /* 地狱爪牙 */
+    ctx.fillStyle = flash ? '#fff' : '#8a1a08';
+    rrect(ctx, -10, -12 + bob, 20, 22, 6); ctx.fill();
+    /* 熔岩纹路 */
+    ctx.fillStyle = '#ff6a20';
+    ctx.beginPath();
+    ctx.moveTo(-6, -6 + bob); ctx.lineTo(-2, 0 + bob); ctx.lineTo(-4, 4 + bob);
+    ctx.lineTo(0, 2 + bob); ctx.lineTo(3, 6 + bob); ctx.lineTo(5, -2 + bob);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#ff8a30';
+    ctx.stroke();
+    /* 腿 */
+    ctx.fillStyle = '#6a0a00';
+    ctx.fillRect(-8, 10 + bob, 5, 10);
+    ctx.fillRect(3, 10 + bob, 5, 10);
+    /* 手臂 */
+    ctx.fillStyle = flash ? '#fff' : '#a02a10';
+    rrect(ctx, -16, -10 + bob, 6, 16, 2); ctx.fill();
+    rrect(ctx, 10, -10 + bob, 6, 16, 2); ctx.fill();
+    /* 火焰 */
+    ctx.fillStyle = 'rgba(255,140,40,0.7)';
+    const fw = 3 + Math.sin(t*12 + m.anim)*1.5;
+    ctx.beginPath();
+    ctx.moveTo(-16, -10 + bob);
+    ctx.quadraticCurveTo(-16 - fw, -18 + bob, -14, -14 + bob);
+    ctx.quadraticCurveTo(-14 + fw, -20 + bob, -12, -11 + bob);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(16, -10 + bob);
+    ctx.quadraticCurveTo(16 + fw, -18 + bob, 14, -14 + bob);
+    ctx.quadraticCurveTo(14 - fw, -20 + bob, 12, -11 + bob);
+    ctx.fill();
+    /* 头 */
+    ctx.fillStyle = flash ? '#fff' : '#b02a10';
+    ctx.beginPath(); ctx.arc(0, -20 + bob, 8, 0, 7); ctx.fill();
+    /* 角 */
+    ctx.fillStyle = '#1a0a00';
+    ctx.beginPath();
+    ctx.moveTo(-5, -25 + bob);
+    ctx.quadraticCurveTo(-14, -34 + bob, -8, -38 + bob);
+    ctx.quadraticCurveTo(-6, -32 + bob, -2, -27 + bob);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(5, -25 + bob);
+    ctx.quadraticCurveTo(14, -34 + bob, 8, -38 + bob);
+    ctx.quadraticCurveTo(6, -32 + bob, 2, -27 + bob);
+    ctx.fill();
+    /* 眼睛 */
+    ctx.fillStyle = '#ffd020';
+    ctx.beginPath(); ctx.arc(-3, -21 + bob, 1.8, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(3, -21 + bob, 1.8, 0, 7); ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.arc(-3, -21 + bob, 0.7, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(3, -21 + bob, 0.7, 0, 7); ctx.fill();
+    /* 獠牙 */
+    ctx.fillStyle = '#f0e0c0';
+    ctx.beginPath();
+    ctx.moveTo(-3, -15 + bob); ctx.lineTo(-2, -10 + bob); ctx.lineTo(-1, -15 + bob);
+    ctx.moveTo(3, -15 + bob); ctx.lineTo(2, -10 + bob); ctx.lineTo(1, -15 + bob);
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  /* 血条 */
+  if(m.hp < m.maxHp){
+    const bw = 30, bh = 3.5;
+    const bx = m.x - bw/2, by = m.y - m.r - 15;
+    ctx.fillStyle = 'rgba(0,0,0,0.8)';
+    rrect(ctx, bx-1, by-1, bw+2, bh+2, 2); ctx.fill();
+    ctx.fillStyle = '#c0302a';
+    rrect(ctx, bx, by, bw * (m.hp/m.maxHp), bh, 1.5); ctx.fill();
+  }
+}
+
+/* ---- NPC 精灵 ---- */
+function drawNPC(n){
+  const t = state.t;
+  const bob = Math.sin(t*2 + n.bob) * 1.2;
+
+  ctx.save();
+  ctx.translate(n.x, n.y);
+
+  /* 阴影 */
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(0, 11, 10, 4, 0, 0, 7);
+  ctx.fill();
+
+  /* 地面光晕 */
+  const glow = ctx.createRadialGradient(0, 8, 0, 0, 8, 30);
+  glow.addColorStop(0, 'rgba(200,161,90,0.18)');
+  glow.addColorStop(1, 'rgba(200,161,90,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(0, 8, 30, 0, 7); ctx.fill();
+
+  const kind = n.kind || 'warrior';
+  let bodyCol, robeCol, skinCol;
+  if(kind === 'warrior'){ bodyCol = '#4a4a5a'; robeCol = '#5a1a1a'; skinCol = '#c99b76'; }
+  else if(kind === 'smith'){ bodyCol = '#5a4a3a'; robeCol = '#3a2a1a'; skinCol = '#b88a5a'; }
+  else if(kind === 'merchant'){ bodyCol = '#6a5a2a'; robeCol = '#8a6a20'; skinCol = '#c99b76'; }
+  else { bodyCol = '#3a3a5a'; robeCol = '#2a2a5a'; skinCol = '#c99b76'; } // mage
+
+  /* 长袍 */
+  ctx.fillStyle = robeCol;
+  ctx.beginPath();
+  ctx.moveTo(-8, -4 + bob);
+  ctx.lineTo(-11, 13 + bob);
+  ctx.lineTo(11, 13 + bob);
+  ctx.lineTo(8, -4 + bob);
+  ctx.closePath();
+  ctx.fill();
+
+  /* 躯干 */
+  ctx.fillStyle = bodyCol;
+  rrect(ctx, -7, -10 + bob, 14, 13, 4); ctx.fill();
+
+  /* 腰带 */
+  ctx.fillStyle = '#a08030';
+  ctx.fillRect(-7, 2 + bob, 14, 2);
+
+  /* 手臂 */
+  ctx.fillStyle = bodyCol;
+  ctx.fillRect(-11, -7 + bob, 4, 9);
+  ctx.fillRect(7, -7 + bob, 4, 9);
+
+  /* 头 */
+  ctx.fillStyle = skinCol;
+  ctx.beginPath(); ctx.arc(0, -15 + bob, 5.5, 0, 7); ctx.fill();
+
+  /* 头盔/帽子/兜帽 */
+  if(kind === 'warrior'){
+    ctx.fillStyle = '#5a5a6a';
+    ctx.beginPath(); ctx.arc(0, -16 + bob, 6.5, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-6.5, -16.5 + bob, 13, 2);
+    ctx.fillStyle = '#c8a15a';
+    ctx.fillRect(-1, -19 + bob, 2, 4);
+  } else if(kind === 'smith'){
+    ctx.fillStyle = '#3a2a1a';
+    ctx.fillRect(-6, -19 + bob, 12, 4);
+    ctx.fillStyle = '#c8a15a';
+    ctx.fillRect(-1.5, -21 + bob, 3, 2);
+  } else if(kind === 'merchant'){
+    ctx.fillStyle = '#6a4a20';
+    ctx.beginPath();
+    ctx.moveTo(-8, -16 + bob);
+    ctx.quadraticCurveTo(0, -28 + bob, 8, -16 + bob);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#d0a040';
+    ctx.fillRect(-3, -17 + bob, 6, 2);
+  } else { // mage
+    ctx.fillStyle = '#1a1a3a';
+    ctx.beginPath();
+    ctx.moveTo(-8, -12 + bob);
+    ctx.quadraticCurveTo(0, -26 + bob, 8, -12 + bob);
+    ctx.lineTo(6, -8 + bob);
+    ctx.lineTo(-6, -8 + bob);
+    ctx.closePath();
+    ctx.fill();
+    /* 眼睛在帽檐下 */
+    ctx.fillStyle = '#ffd040';
+    ctx.beginPath(); ctx.arc(-2, -13 + bob, 0.8, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(2, -13 + bob, 0.8, 0, 7); ctx.fill();
+  }
+
+  /* 手中物品 */
+  if(kind === 'warrior'){
+    /* 长矛 */
+    ctx.fillStyle = '#7a5a2a';
+    ctx.fillRect(9, -30 + bob, 2, 42);
+    ctx.fillStyle = '#b0b8c0';
+    ctx.beginPath();
+    ctx.moveTo(10, -30 + bob);
+    ctx.lineTo(7, -24 + bob);
+    ctx.lineTo(10, -20 + bob);
+    ctx.lineTo(13, -24 + bob);
+    ctx.closePath();
+    ctx.fill();
+  } else if(kind === 'smith'){
+    /* 锤子 */
+    ctx.fillStyle = '#5a3a1a';
+    ctx.fillRect(9, -14 + bob, 2, 22);
+    ctx.fillStyle = '#6a6a7a';
+    rrect(ctx, 5, -20 + bob, 10, 7, 2); ctx.fill();
+  } else if(kind === 'merchant'){
+    /* 袋子 */
+    ctx.fillStyle = '#7a5a2a';
+    ctx.beginPath();
+    ctx.ellipse(11, 2 + bob, 6, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c8a15a';
+    ctx.fillRect(8, -2 + bob, 6, 2);
+  } else {
+    /* 法杖 */
+    ctx.fillStyle = '#4a2a1a';
+    ctx.fillRect(9, -28 + bob, 2, 40);
+    ctx.fillStyle = '#a060ff';
+    ctx.beginPath(); ctx.arc(10, -30 + bob, 3, 0, 7); ctx.fill();
+    const orbG = ctx.createRadialGradient(10, -30 + bob, 0, 10, -30 + bob, 10);
+    orbG.addColorStop(0, 'rgba(160,96,255,0.5)');
+    orbG.addColorStop(1, 'rgba(160,96,255,0)');
+    ctx.fillStyle = orbG;
+    ctx.beginPath(); ctx.arc(10, -30 + bob, 10, 0, 7); ctx.fill();
+  }
+
+  /* 头顶感叹号 */
+  ctx.fillStyle = '#e8c66a';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('!', 0, -34 + bob);
+
+  ctx.restore();
+}
+
+/* ---- 传送门 ---- */
+function drawPortal(pt){
+  const t = state.t * 2 + pt.t;
+  ctx.save();
+  ctx.translate(pt.x, pt.y);
+
+  const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, 32);
+  grd.addColorStop(0, `rgba(160,90,255,${0.6 + Math.sin(t)*0.15})`);
+  grd.addColorStop(0.5, 'rgba(120,60,220,0.22)');
+  grd.addColorStop(1, 'rgba(80,20,180,0)');
+  ctx.fillStyle = grd;
+  ctx.beginPath(); ctx.arc(0, 0, 32, 0, 7); ctx.fill();
+
+  ctx.rotate(t * 0.3);
+  for(let i=0;i<6;i++){
+    const a = i * Math.PI / 3;
+    const r = 18 + Math.sin(t*2 + i) * 2;
+    ctx.fillStyle = `rgba(200,150,255,${0.6 + Math.sin(t*3 + i)*0.3})`;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a)*r, Math.sin(a)*r, 2.5, 0, 7);
+    ctx.fill();
+  }
+
+  ctx.rotate(-t * 0.5);
+  ctx.strokeStyle = 'rgba(220,180,255,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 12, 0, Math.PI*1.5);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/* ---- 装饰物 ---- */
+function drawDeco(d){
+  ctx.save();
+  ctx.translate(d.x, d.y);
+
+  switch(d.type){
+    case 'torch': {
+      ctx.fillStyle = '#3a2a1a';
+      ctx.fillRect(-2, -18, 4, 18);
+      ctx.fillStyle = '#6a4a2a';
+      ctx.beginPath(); ctx.arc(0, -20, 6, 0, 7); ctx.fill();
+      ctx.fillStyle = '#5a3a1a';
+      ctx.beginPath(); ctx.arc(0, -20, 4, 0, 7); ctx.fill();
+      const f1 = Math.sin(state.t*15 + d.t) * 2;
+      const f2 = Math.cos(state.t*11 + d.t) * 2;
+      ctx.fillStyle = '#ff6a20';
+      ctx.beginPath();
+      ctx.moveTo(-5, -22);
+      ctx.quadraticCurveTo(-3 + f1, -34 + f2, 0, -37);
+      ctx.quadraticCurveTo(3 + f1, -34 - f2, 5, -22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffd040';
+      ctx.beginPath();
+      ctx.moveTo(-3, -22);
+      ctx.quadraticCurveTo(-1 + f1*0.7, -30, 0, -32);
+      ctx.quadraticCurveTo(1 + f1*0.7, -30, 3, -22);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'barrel': {
+      ctx.fillStyle = '#5a3a1a';
+      ctx.beginPath(); ctx.ellipse(0, 0, 10, 12, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#4a2a0a';
+      ctx.fillRect(-10, -6, 20, 3);
+      ctx.fillRect(-10, 4, 20, 3);
+      ctx.fillStyle = '#8a6a3a';
+      ctx.beginPath(); ctx.ellipse(0, -12, 10, 4, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#6a4a2a';
+      ctx.beginPath(); ctx.ellipse(0, -12, 7, 2.8, 0, 0, 7); ctx.fill();
+      break;
+    }
+    case 'crate': {
+      ctx.fillStyle = '#7a5a2a';
+      ctx.fillRect(-10, -14, 20, 14);
+      ctx.strokeStyle = '#4a3010';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-10, -14, 20, 14);
+      ctx.beginPath();
+      ctx.moveTo(-10, -14); ctx.lineTo(10, 0);
+      ctx.moveTo(10, -14); ctx.lineTo(-10, 0);
+      ctx.stroke();
+      break;
+    }
+    case 'skull': {
+      ctx.fillStyle = '#c8c0a0';
+      ctx.beginPath(); ctx.arc(0, -6, 7, 0, 7); ctx.fill();
+      ctx.fillRect(-5, -2, 10, 5);
+      ctx.fillStyle = '#2a1a0a';
+      ctx.beginPath(); ctx.arc(-2.5, -7, 2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(2.5, -7, 2, 0, 7); ctx.fill();
+      ctx.fillRect(-1, -4, 2, 3);
+      /* 交叉骨 */
+      ctx.strokeStyle = '#c8c0a0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-8, 4); ctx.lineTo(8, 8);
+      ctx.moveTo(8, 4); ctx.lineTo(-8, 8);
+      ctx.stroke();
+      break;
+    }
+    case 'rubble': {
+      ctx.fillStyle = '#4a4a4a';
+      ctx.beginPath();
+      ctx.arc(-5, -3, 5, 0, 7);
+      ctx.arc(3, -2, 4, 0, 7);
+      ctx.arc(-1, -6, 3, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#6a6a6a';
+      ctx.beginPath(); ctx.arc(-4, -4, 2, 0, 7); ctx.fill();
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+/* ---- 掉落物 ---- */
+function drawItem(it){
+  const bob = Math.sin(state.t*2 + it.t) * 1.5;
+  ctx.save();
+  ctx.translate(it.x, it.y + bob);
+
+  const glowColors = {
+    gold: '255,200,60',
+    potion: '255,60,60',
+    sword: '180,200,255',
+    shield: '180,200,255'
+  };
+  const gc = glowColors[it.type] || '200,200,200';
+  const glowA = 0.35 + Math.sin(state.t*3 + it.t)*0.15;
+  const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, 16);
+  grd.addColorStop(0, `rgba(${gc},${glowA})`);
+  grd.addColorStop(1, `rgba(${gc},0)`);
+  ctx.fillStyle = grd;
+  ctx.beginPath(); ctx.arc(0, 0, 16, 0, 7); ctx.fill();
+
+  switch(it.type){
+    case 'gold': {
+      ctx.fillStyle = '#e0c040';
+      for(let i=0;i<3;i++){
+        ctx.beginPath();
+        ctx.ellipse(-4 + i*4, 2, 3.5, 2, 0, 0, 7);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#a08020';
+      for(let i=0;i<3;i++){
+        ctx.beginPath();
+        ctx.ellipse(-4 + i*4, 1, 3.5, 1.5, 0, 0, 7);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'potion': {
+      ctx.fillStyle = '#a02a2a';
+      rrect(ctx, -4, -8, 8, 12, 3); ctx.fill();
+      ctx.fillStyle = '#ff5a5a';
+      ctx.beginPath(); ctx.ellipse(0, -3, 3, 4, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#8a6a3a';
+      ctx.fillRect(-2.5, -12, 5, 4);
+      ctx.fillStyle = '#c8a15a';
+      ctx.fillRect(-2.5, -13, 5, 1.5);
+      break;
+    }
+    case 'sword': {
+      ctx.save();
+      ctx.rotate(-0.5);
+      ctx.fillStyle = '#b0b8c0';
+      rrect(ctx, -1.5, -14, 3, 16, 1); ctx.fill();
+      ctx.fillStyle = '#d0a040';
+      ctx.fillRect(-4, 2, 8, 2);
+      ctx.fillStyle = '#5a3a1a';
+      rrect(ctx, -1, 4, 2, 5, 1); ctx.fill();
+      ctx.restore();
+      break;
+    }
+    case 'shield': {
+      ctx.fillStyle = '#5a6a7a';
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(8, -6);
+      ctx.lineTo(8, 2);
+      ctx.lineTo(0, 10);
+      ctx.lineTo(-8, 2);
+      ctx.lineTo(-8, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#d0a040';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#8a2a2a';
+      ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, 7); ctx.fill();
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+/* =========================================================
+   主渲染
+   ========================================================= */
+function draw(){
+  const p = player;
+  const m = state.map;
+  if(!m) return;
+
+  const mw = m.w*TILE, mh = m.h*TILE;
+
+  let camX, camY, dw, dh, dxo, dyo;
+  if(mw > VW){ camX = clamp(p.x - VW/2, 0, mw - VW); dw = VW; dxo = 0; }
+  else       { camX = 0; dw = mw; dxo = (VW - mw)/2; }
+  if(mh > VH){ camY = clamp(p.y - VH/2, 0, mh - VH); dh = VH; dyo = 0; }
+  else       { camY = 0; dh = mh; dyo = (VH - mh)/2; }
+
+  ctx.fillStyle = '#050403';
+  ctx.fillRect(0,0,VW,VH);
+
+  /* 地图层 */
+  ctx.drawImage(m.layer, camX, camY, dw, dh, dxo, dyo, dw, dh);
+
+  ctx.save();
+  ctx.translate(dxo - camX, dyo - camY);
+
+  /* 掉落物 */
+  for(const it of m.items) drawItem(it);
+
+  /* 装饰物 */
+  for(const d of m.decos) drawDeco(d);
+
+  /* 传送门 */
+  for(const pt of m.portals) drawPortal(pt);
+
+  /* NPC */
+  for(const n of m.npcs) drawNPC(n);
+
+  /* 怪物 */
+  for(const mob of m.mobs) drawMobSprite(mob);
+
+  /* 玩家 */
+  if(!player.dead) drawPlayer();
+
+  /* 飘字 */
+  ctx.textAlign = 'center';
+  for(const f of state.fx){
+    const a = f.life / f.max;
+    ctx.globalAlpha = a;
+    ctx.font = 'bold 14px -apple-system,sans-serif';
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+
+  /* ---- 光照 / 暗角 ---- */
+  const psx = p.x - camX + dxo;
+  const psy = p.y - camY + dyo;
+
+  /* 玩家周围光源 */
+  ctx.globalCompositeOperation = 'lighter';
+  const pl = ctx.createRadialGradient(psx, psy, 0, psx, psy, 130);
+  pl.addColorStop(0, 'rgba(255,220,160,0.09)');
+  pl.addColorStop(1, 'rgba(255,200,120,0)');
+  ctx.fillStyle = pl;
+  ctx.fillRect(psx-140, psy-140, 280, 280);
+
+  /* 火把光晕 */
+  for(const d of m.decos){
+    if(d.type !== 'torch') continue;
+    const sx = d.x - camX + dxo;
+    const sy = d.y - camY + dyo;
+    if(sx < -100 || sx > VW + 100 || sy < -100 || sy > VH + 100) continue;
+    const flicker = 0.8 + Math.sin(state.t*15 + d.t)*0.25;
+    const lg = ctx.createRadialGradient(sx, sy - 30, 0, sx, sy - 30, 85 * flicker);
+    lg.addColorStop(0, 'rgba(255,150,50,0.32)');
+    lg.addColorStop(1, 'rgba(255,100,20,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(sx - 100, sy - 130, 200, 200);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  /* 暗角 */
+  const vg = ctx.createRadialGradient(psx, psy, 70, psx, psy, Math.max(VW,VH)*0.62);
+  vg.addColorStop(0,   'rgba(0,0,0,0)');
+  vg.addColorStop(0.45,'rgba(0,0,0,0.42)');
+  vg.addColorStop(1,   'rgba(0,0,0,0.94)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0,0,VW,VH);
+
+  /* 低血预警 */
+  if(player.hp / player.maxHp < 0.3 && !player.dead){
+    const pulse = 0.16 + Math.sin(state.t*6)*0.08;
+    const rg = ctx.createRadialGradient(VW/2, VH/2, Math.min(VW,VH)*0.3, VW/2, VH/2, Math.max(VW,VH)*0.7);
+    rg.addColorStop(0, 'rgba(120,0,0,0)');
+    rg.addColorStop(1, `rgba(150,0,0,${pulse})`);
+    ctx.fillStyle = rg;
+    ctx.fillRect(0,0,VW,VH);
+  }
+}
+
+/* =========================================================
+   HUD
+   ========================================================= */
+const hpFill = document.getElementById('hpFill');
+const hpText = document.getElementById('hpText');
+const xpFill = document.getElementById('xpFill');
+const lvlBox = document.getElementById('lvlbox');
+
+function updateHUD(){
+  const hpRatio = clamp(player.hp / player.maxHp, 0, 1);
+  hpFill.style.transform = 'scaleX(' + hpRatio + ')';
+  hpText.textContent = Math.max(0, Math.ceil(player.hp)) + ' / ' + player.maxHp;
+  xpFill.style.transform = 'scaleX(' + clamp(player.xp/player.xpNext,0,1) + ')';
+  lvlBox.textContent = 'Lv.' + player.lvl + '  ◆' + player.gold;
+}
+
+/* =========================================================
+   主循环
+   ========================================================= */
+let lastT = 0;
+function frame(t){
+  if(!lastT) lastT = t;
+  let dt = (t - lastT) / 1000;
+  lastT = t;
+  dt = Math.min(dt, 0.05);
+
+  state.t += dt;
+
+  if(!state.paused && state.map){
+    updatePlayer(dt);
+    updateMobs(dt);
+    updateItems(dt);
+    checkPortals(dt);
+    checkNpc();
+  }
+  updateFx(dt);
+  draw();
+  updateHUD();
+
+  requestAnimationFrame(frame);
+}
+
+/* =========================================================
+   输入 —— 虚拟摇杆
+   ========================================================= */
+const stickBase = document.getElementById('stickBase');
+const knob = document.getElementById('knob');
+let joyTouch = null;
+let joyBase = {x:0,y:0};
+
+function onTouchStart(e){
+  if(state.paused) return;
+  for(const t of e.changedTouches){
+    if(joyTouch === null && t.clientX < VW*0.58){
+      joyTouch = t.identifier;
+      joyBase = {x: t.clientX, y: t.clientY};
+      stickBase.style.left = (t.clientX - 60) + 'px';
+      stickBase.style.top  = (t.clientY - 60) + 'px';
+      stickBase.style.opacity = 1;
+      knob.style.transform = 'translate(0,0)';
+      state.joy.active = true;
+      state.joy.x = 0;
+      state.joy.y = 0;
+    }
+  }
+}
+function onTouchMove(e){
+  for(const t of e.changedTouches){
+    if(t.identifier === joyTouch){
+      let dx = t.clientX - joyBase.x;
+      let dy = t.clientY - joyBase.y;
+      const len = Math.hypot(dx,dy) || 1;
+      const max = 60;
+      if(len > max){ dx = dx/len*max; dy = dy/len*max; }
+      knob.style.transform = `translate(${dx}px,${dy}px)`;
+      state.joy.x = dx / max;
+      state.joy.y = dy / max;
+    }
+  }
+}
+function onTouchEnd(e){
+  for(const t of e.changedTouches){
+    if(t.identifier === joyTouch){
+      joyTouch = null;
+      state.joy.active = false;
+      state.joy.x = 0;
+      state.joy.y = 0;
+      stickBase.style.opacity = 0;
+      knob.style.transform = 'translate(0,0)';
+    }
+  }
+}
+
+cv.addEventListener('touchstart', e=>{ e.preventDefault(); onTouchStart(e); }, {passive:false});
+cv.addEventListener('touchmove',  e=>{ e.preventDefault(); onTouchMove(e);  }, {passive:false});
+cv.addEventListener('touchend',   e=>{ e.preventDefault(); onTouchEnd(e);   }, {passive:false});
+cv.addEventListener('touchcancel',e=>{ e.preventDefault(); onTouchEnd(e);   }, {passive:false});
+
+window.addEventListener('keydown', e=>{
+  state.keys[e.key.toLowerCase()] = true;
+  if(e.key === ' '){ e.preventDefault(); }
+});
+window.addEventListener('keyup', e=>{
+  state.keys[e.key.toLowerCase()] = false;
+});
+
+document.getElementById('atkBtn').addEventListener('touchstart', e=>{
+  e.preventDefault();
+  if(state.paused) return;
+  player.atkCd = 0;
+}, {passive:false});
+document.getElementById('atkBtn').addEventListener('click', e=>{
+  e.preventDefault();
+  if(state.paused) return;
+  player.atkCd = 0;
+});
+
+/* =========================================================
+   对话
+   ========================================================= */
+const dlgEl   = document.getElementById('dlg');
+const dlgName = document.getElementById('dlgName');
+const dlgText = document.getElementById('dlgText');
+const dlgNext = document.getElementById('dlgNext');
+let dlgNpc = null, dlgIdx = 0;
+
+function openDialog(npc){
+  dlgNpc = npc; dlgIdx = 0;
+  dlgName.textContent = npc.name;
+  dlgText.textContent = npc.lines[0];
+  dlgEl.classList.remove('hidden');
+  state.paused = true;
+  state.joy.active = false;
+  stickBase.style.opacity = 0;
+}
+function closeDialog(){
+  dlgEl.classList.add('hidden');
+  dlgNpc = null;
+  state.paused = false;
+  lastT = 0;
+}
+dlgNext.addEventListener('click', ()=>{
+  if(!dlgNpc) return;
+  dlgIdx++;
+  if(dlgIdx >= dlgNpc.lines.length){ closeDialog(); }
+  else { dlgText.textContent = dlgNpc.lines[dlgIdx]; }
+});
+
+document.getElementById('talkBtn').addEventListener('click', ()=>{
+  if(state.nearNpc) openDialog(state.nearNpc);
+});
+
+/* =========================================================
+   死亡 / 重生
+   ========================================================= */
+document.getElementById('respawn').addEventListener('click', ()=>{
+  document.getElementById('death').classList.add('hidden');
+  player.dead = false;
+  player.hp = Math.floor(player.maxHp * 0.6);
+
+  const cur = state.map.cfg;
+  let townId = null;
+  for(let i=0;i<MAPS.length;i++){
+    const m = MAPS[i];
+    if(m.ch === cur.ch && m.type === 'town'){ townId = m.id; break; }
+  }
+  goMap(townId || 'rogue');
+  state.paused = false;
+  lastT = 0;
+});
+
+/* =========================================================
+   提示条
+   ========================================================= */
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toastEl.classList.remove('on'), 1500);
+}
+
+/* =========================================================
+   存档
+   ========================================================= */
+const SAVE_KEY = 'shadowrift_save_v2';
+function save(){
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      mapId: state.map ? state.map.cfg.id : 'rogue',
+      lvl: player.lvl, xp: player.xp, xpNext: player.xpNext,
+      maxHp: player.maxHp, atk: player.atk, gold: player.gold
+    }));
+  }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+
+/* =========================================================
+   启动
+   ========================================================= */
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  document.getElementById('intro').classList.add('hidden');
+
+  const saved = load();
+  let startMap = 'rogue';
+
+  if(saved){
+    player.lvl = saved.lvl || 1;
+    player.xp = saved.xp || 0;
+    player.xpNext = saved.xpNext || 70;
+    player.maxHp = saved.maxHp || 120;
+    player.atk = saved.atk || 10;
+    player.gold = saved.gold || 0;
+    player.hp = player.maxHp;
+    if(saved.mapId && MAPS.some(m=>m.id===saved.mapId)) startMap = saved.mapId;
+  }
+
+  goMap(startMap);
+  if(saved) toast('继续冒险');
+
+  state.started = true;
+  state.paused = false;
+  lastT = 0;
+  requestAnimationFrame(frame);
+});
+
+(function boot(){
+  ctx.fillStyle = '#050403';
+  ctx.fillRect(0,0,VW,VH);
+})();
+</script>
+</body>
+</html>
