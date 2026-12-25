@@ -1,9 +1,9 @@
 {
   "name": "四季花园 Evergarden",
   "short_name": "四季花园",
-  "start_url": "./",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#eaf1e5",
-  "theme_color": "#dcebd8",
+  "background_color": "#dce9d0",
+  "theme_color": "#d9e9c9",
   "orientation": "portrait"
 }
